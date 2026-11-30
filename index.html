@@ -259,7 +259,7 @@
 
       const cfg = PRESETS[currentPreset];
       const bottomEyeY = 15 - cfg.hFromBottom;
-      document.getElementById('lidColor').value = detectCleanSkinHex(fullCtx);
+      document.getElementById('lidColor').value = getPixelHex(fullCtx, 8, 15);
       document.getElementById('pupilColor').value = getPixelHex(fullCtx, 10, bottomEyeY);
     }
 
@@ -306,7 +306,7 @@
         const faceBottomY = 15 - cfg.hFromBottom;
         for (let row = 0; row < cfg.h; row++) {
           for (let col = 0; col < cfg.w; col++) {
-            setPixel(fullCtx, 11 - cfg.w + col, faceBottomY - row, lidHex);
+            setPixel(fullCtx, 12 - cfg.w + col, faceBottomY - row, lidHex);
             setPixel(fullCtx, 13 + col, faceBottomY - row, lidHex);
           }
         }
