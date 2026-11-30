@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f0f13; color: #f4f4f5; max-width: 940px; margin: 30px auto; padding: 20px; }
+    body { background: #0f0f13; color: #f4f4f5; max-width: 980px; margin: 30px auto; padding: 20px; }
     h1 { margin: 0 0 6px 0; font-size: 28px; }
     p.sub { color: #a1a1aa; margin: 0 0 24px 0; font-size: 14px; }
     .card { background: #18181f; border: 1px solid #2b2b36; padding: 20px; border-radius: 14px; margin-bottom: 18px; }
@@ -28,7 +28,7 @@
     label:last-child { margin-bottom: 0; }
     input[type="color"] { border: none; width: 28px; height: 28px; background: none; cursor: pointer; padding: 0; }
     select { background: #252530; color: white; border: 1px solid #383847; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 100%; margin-top: 6px; }
-    .preview-wrap { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+    .preview-wrap { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
     canvas { image-rendering: pixelated; border: 2px solid #383847; border-radius: 10px; background: repeating-conic-gradient(#1f1f26 0% 25%, #141419 0% 50%) 50% / 16px 16px; cursor: crosshair; }
     .download-btn { background: #10b981; border-color: #34d399; color: #042f1e; font-size: 15px; padding: 14px 22px; width: 100%; margin-top: 12px; }
     .download-btn:hover { background: #059669; color: white; }
@@ -103,18 +103,22 @@
   <div class="card preview-wrap">
     <div>
       <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 6px;">UV Template Area (Zoomed)</div>
-      <canvas id="uvPreview" width="8" height="8" style="width: 176px; height: 176px;"></canvas>
+      <canvas id="uvPreview" width="8" height="8" style="width: 160px; height: 160px;"></canvas>
     </div>
     <div>
       <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 6px;">Face Preview (Click to pick color)</div>
-      <canvas id="facePreview" width="8" height="8" style="width: 176px; height: 176px;"></canvas>
+      <canvas id="facePreview" width="8" height="8" style="width: 160px; height: 160px;"></canvas>
+    </div>
+    <div>
+      <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 6px;">Click Anywhere on Skin (Pick Color)</div>
+      <canvas id="skinPickerCanvas" width="64" height="64" style="width: 160px; height: 160px;"></canvas>
     </div>
     <div style="flex: 1; min-width: 220px;">
       <div class="box">
-        <strong style="font-size: 13px;">Eyedropper target when clicking face:</strong>
+        <strong style="font-size: 13px;">Eyedropper target when clicking face or skin:</strong>
         <select id="pickerTarget">
+          <option value="lidColor" selected>Set as Eyelid/Skin Color</option>
           <option value="pupilColor">Set as Pupil Color</option>
-          <option value="lidColor">Set as Eyelid/Skin Color</option>
           <option value="blushColor">Set as Blushing Color</option>
         </select>
       </div>
@@ -132,6 +136,8 @@
     const faceCtx = faceCanvas.getContext('2d');
     const uvCanvas = document.getElementById('uvPreview');
     const uvCtx = uvCanvas.getContext('2d');
+    const skinPickerCanvas = document.getElementById('skinPickerCanvas');
+    const skinPickerCtx = skinPickerCanvas.getContext('2d');
 
     let baseImage = null;
     let currentPreset = '2x2_1';
@@ -155,7 +161,7 @@
     };
 
     document.getElementById('upload').addEventListener('change', function(e) {
-      const file = e.target.files.item(0);
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(evt) {
@@ -163,6 +169,8 @@
         img.onload = function() {
           baseImage = img;
           document.getElementById('statusText').textContent = '✅ Loaded: ' + file.name;
+          skinPickerCtx.clearRect(0, 0, 64, 64);
+          skinPickerCtx.drawImage(baseImage, 0, 0);
           if (document.getElementById('autoColors').checked) detectColors();
           render();
         };
@@ -171,16 +179,31 @@
       reader.readAsDataURL(file);
     });
 
-    faceCanvas.addEventListener('click', function(e) {
-      if (!baseImage) return;
-      const rect = faceCanvas.getBoundingClientRect();
-      const x = Math.floor(((e.clientX - rect.left) / rect.width) * 8);
-      const y = Math.floor(((e.clientY - rect.top) / rect.height) * 8);
-      const hex = getPixelHex(faceCtx, x, y);
+    function applyPickedColor(hex) {
       const target = document.getElementById('pickerTarget').value;
       document.getElementById(target).value = hex;
       if (target !== 'blushColor') document.getElementById('autoColors').checked = false;
       render();
+    }
+
+    faceCanvas.addEventListener('click', function(e) {
+      if (!baseImage) return;
+      const rect = faceCanvas.getBoundingClientRect();
+      const x = Math.min(7, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 8)));
+      const y = Math.min(7, Math.max(0, Math.floor(((e.clientY - rect.top) / rect.height) * 8)));
+      const hex = getPixelHex(faceCtx, x, y);
+      applyPickedColor(hex);
+    });
+
+    skinPickerCanvas.addEventListener('click', function(e) {
+      if (!baseImage) return;
+      const rect = skinPickerCanvas.getBoundingClientRect();
+      const x = Math.min(63, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 64)));
+      const y = Math.min(63, Math.max(0, Math.floor(((e.clientY - rect.top) / rect.height) * 64)));
+      const d = skinPickerCtx.getImageData(x, y, 1, 1).data;
+      if (d[3] === 0) return;
+      const hex = '#' + toHex(d[0]) + toHex(d[1]) + toHex(d[2]);
+      applyPickedColor(hex);
     });
 
     function selectPreset(btn) {
@@ -202,12 +225,31 @@
 
     function getPixelHex(ctx, x, y) {
       const d = ctx.getImageData(x, y, 1, 1).data;
-      return '#' + toHex(d.at(0)) + toHex(d.at(1)) + toHex(d.at(2));
+      return '#' + toHex(d[0]) + toHex(d[1]) + toHex(d[2]);
     }
 
     function setPixel(ctx, x, y, hex) {
       ctx.fillStyle = hex;
       ctx.fillRect(x, y, 1, 1);
+    }
+
+    function detectCleanSkinHex(ctx) {
+      let bestHex = null;
+      let lowestRedness = Infinity;
+      for (let y = 14; y <= 15; y++) {
+        for (let x = 8; x <= 15; x++) {
+          const d = ctx.getImageData(x, y, 1, 1).data;
+          if (d[3] === 0) continue;
+          const brightness = (d[0] + d[1] + d[2]) / 3;
+          if (brightness < 60 || brightness > 245) continue;
+          const redness = d[0] - ((d[1] + d[2]) / 2);
+          if (redness < lowestRedness) {
+            lowestRedness = redness;
+            bestHex = '#' + toHex(d[0]) + toHex(d[1]) + toHex(d[2]);
+          }
+        }
+      }
+      return bestHex || getPixelHex(ctx, 9, 15);
     }
 
     function detectColors() {
@@ -217,7 +259,7 @@
 
       const cfg = PRESETS[currentPreset];
       const bottomEyeY = 15 - cfg.hFromBottom;
-      document.getElementById('lidColor').value = getPixelHex(fullCtx, 11, bottomEyeY);
+      document.getElementById('lidColor').value = detectCleanSkinHex(fullCtx);
       document.getElementById('pupilColor').value = getPixelHex(fullCtx, 10, bottomEyeY);
     }
 
@@ -265,7 +307,7 @@
         for (let row = 0; row < cfg.h; row++) {
           for (let col = 0; col < cfg.w; col++) {
             setPixel(fullCtx, 11 - cfg.w + col, faceBottomY - row, lidHex);
-            setPixel(fullCtx, 12 + col, faceBottomY - row, lidHex);
+            setPixel(fullCtx, 13 + col, faceBottomY - row, lidHex);
           }
         }
       }
