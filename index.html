@@ -1,610 +1,314 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="9yYk2b-JTXho2u3GOrn61E9AkrLn82NdMNSuH942NUo" />
-  <title>Just Expressions &amp; Fresh Moves Skin Generator</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Just Expressions Skin Generator – Free Minecraft Eye & Blushing Maker</title>
+  <meta name="description" content="Free online Just Expressions & Player Extension Minecraft skin generator. Automatically add 2x2, 2x1, 2x3, 3x1, 1x1 eyes, eyelashes, and blushing to your 64x64 skin in one click!">
+  <meta name="keywords" content="Just Expressions skin generator, Fresh Moves skin generator, Player Extension Just Expressions, Minecraft 2x2 eyes skin, Minecraft blushing skin maker, EMF ETF skin editor">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Just Expressions Skin Generator – Minecraft Eye & Blushing Maker">
+  <meta property="og:description" content="Convert any 64x64 Minecraft skin for Just Expressions & Fresh Animations Player Extension with 2x2 eyes, eyelashes, and blushing.">
+  <meta property="og:type" content="website">
   <style>
-    :root {
-      --bg: #12141a;
-      --panel: #1b1f2a;
-      --border: #2c3244;
-      --accent: #3ddc84;
-      --accent-hover: #2ec270;
-      --text: #eef1f8;
-      --muted: #98a2b8;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px;
-      display: flex;
-      justify-content: center;
-    }
-    .app {
-      width: 100%;
-      max-width: 1080px;
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 24px;
-    }
-    @media (max-width: 860px) {
-      .app { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    h1 { margin: 0 0 6px; font-size: 1.35rem; }
-    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
-    label.section-title {
-      display: block;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin: 16px 0 8px;
-      font-weight: 700;
-    }
-    input.file-input {
-      width: 100%;
-      padding: 10px;
-      background: #13161f;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .presets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .preset-btn {
-      background: #13161f;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      text-align: left;
-      font-size: 0.84rem;
-      transition: 0.15s;
-    }
-    .preset-btn:hover { border-color: var(--accent); }
-    .preset-btn.active {
-      background: rgba(61, 220, 132, 0.14);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-    .color-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #13161f;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-    }
-    .color-row input {
-      border: none;
-      width: 32px;
-      height: 26px;
-      background: transparent;
-      cursor: pointer;
-    }
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .toggle-row input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
-    .btn-primary {
-      width: 100%;
-      margin-top: 16px;
-      padding: 13px;
-      background: var(--accent);
-      color: #0b1911;
-      border: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.96rem;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-secondary {
-      width: 100%;
-      margin-top: 8px;
-      padding: 10px;
-      background: #13161f;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .btn-secondary:hover { border-color: var(--muted); }
-    .preview-grid {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 600px) {
-      .preview-grid { grid-template-columns: 1fr; }
-    }
-    .canvas-box {
-      background: #13161f;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
-    .canvas-box h3 {
-      margin: 0 0 10px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-    canvas {
-      image-rendering: pixelated;
-      background-image: linear-gradient(45deg, #1d2230 25%, transparent 25%),
-                        linear-gradient(-45deg, #1d2230 25%, transparent 25%),
-                        linear-gradient(45deg, transparent 75%, #1d2230 75%),
-                        linear-gradient(-45deg, transparent 75%, #1d2230 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      max-width: 100%;
-    }
-    .picker-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-    .pick-mode {
-      flex: 1;
-      font-size: 0.76rem;
-      padding: 6px 8px;
-      background: #1b1f2a;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .pick-mode.active { border-color: var(--accent); background: rgba(61, 220, 132, 0.14); }
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 10px;
-      line-height: 1.4;
-    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f0f13; color: #f4f4f5; max-width: 940px; margin: 30px auto; padding: 20px; }
+    h1 { margin: 0 0 6px 0; font-size: 28px; }
+    p.sub { color: #a1a1aa; margin: 0 0 24px 0; font-size: 14px; }
+    .card { background: #18181f; border: 1px solid #2b2b36; padding: 20px; border-radius: 14px; margin-bottom: 18px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: #e4e4e7; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { background: #252530; color: #e4e4e7; border: 1px solid #383847; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: 0.15s; }
+    button:hover { background: #323242; }
+    button.active { background: #6366f1; border-color: #818cf8; color: white; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+    .box { background: #121217; padding: 14px; border-radius: 10px; border: 1px solid #262631; }
+    label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: 8px; }
+    label:last-child { margin-bottom: 0; }
+    input[type="color"] { border: none; width: 28px; height: 28px; background: none; cursor: pointer; padding: 0; }
+    select { background: #252530; color: white; border: 1px solid #383847; padding: 6px 10px; border-radius: 6px; font-size: 13px; width: 100%; margin-top: 6px; }
+    .preview-wrap { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+    canvas { image-rendering: pixelated; border: 2px solid #383847; border-radius: 10px; background: repeating-conic-gradient(#1f1f26 0% 25%, #141419 0% 50%) 50% / 16px 16px; cursor: crosshair; }
+    .download-btn { background: #10b981; border-color: #34d399; color: #042f1e; font-size: 15px; padding: 14px 22px; width: 100%; margin-top: 12px; }
+    .download-btn:hover { background: #059669; color: white; }
+    .reset-btn { background: #ef444422; border-color: #ef444455; color: #fca5a5; width: 100%; margin-top: 8px; }
+    .reset-btn:hover { background: #ef444444; }
+    .status { font-size: 13px; color: #34d399; margin-top: 8px; font-weight: 600; }
+    footer { text-align: center; font-size: 12px; color: #71717a; margin-top: 28px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="card">
-      <h1>Just Expressions Generator</h1>
-      <p class="sub">Convert any 64x64 Minecraft skin for <b>Just Expressions</b>, <b>Player Extension</b>, and <b>Fresh Moves</b>.</p>
+  <h1>✨ Just Expressions Skin Generator</h1>
+  <p class="sub">Convert any 64x64 Minecraft skin for Just Expressions & Player Extension with exact UV eye mapping, eyelashes, and blushing.</p>
 
-      <label class="section-title">1. Upload 64x64 Skin (.png)</label>
-      <input type="file" class="file-input" id="skinUpload" accept="image/png" />
+  <div class="card">
+    <div class="card-title">1. Upload your Minecraft Skin (64x64 PNG)</div>
+    <input type="file" id="upload" accept="image/png">
+    <div class="status" id="statusText">No skin uploaded yet.</div>
+  </div>
 
-      <label class="section-title">2. Eye Style &amp; Height</label>
-      <div class="presets" id="presetContainer">
-        <button class="preset-btn active" data-w="2" data-h="2" data-y="13">2x2 (1 px above chin)</button>
-        <button class="preset-btn" data-w="2" data-h="2" data-y="12">2x2 (2 px above chin)</button>
-        <button class="preset-btn" data-w="2" data-h="1" data-y="13">2x1 (1 px above chin)</button>
-        <button class="preset-btn" data-w="2" data-h="1" data-y="12">2x1 (2 px above chin)</button>
-        <button class="preset-btn" data-w="2" data-h="3" data-y="12">2x3 Tall (1 px above)</button>
-        <button class="preset-btn" data-w="3" data-h="1" data-y="13">3x1 Wide (1 px above)</button>
-        <button class="preset-btn" data-w="1" data-h="1" data-y="13">1x1 Dot (1 px above)</button>
-        <button class="preset-btn" data-w="1" data-h="1" data-y="12">1x1 Dot (2 px above)</button>
+  <div class="card">
+    <div class="card-title">2. Select Eye Style & Height</div>
+    
+    <div class="box" style="margin-bottom: 12px;">
+      <strong style="font-size: 13px;">Eye Size & Position (Pixels above chin):</strong>
+      <div class="btn-group" style="margin-top: 8px;" id="presetGroup">
+        <button class="active" data-preset="2x2_1" onclick="selectPreset(this)">2x2 (1 px above chin)</button>
+        <button data-preset="2x2_2" onclick="selectPreset(this)">2x2 (2 px above chin)</button>
+        <button data-preset="2x2_3" onclick="selectPreset(this)">2x2 (3 px above chin)</button>
+        <button data-preset="2x2_4" onclick="selectPreset(this)">2x2 (4 px above chin)</button>
+        <button data-preset="2x1_1" onclick="selectPreset(this)">2x1 (1 px above / Alex)</button>
+        <button data-preset="2x1_2" onclick="selectPreset(this)">2x1 (2 px above / Steve)</button>
+        <button data-preset="2x1_3" onclick="selectPreset(this)">2x1 (3 px above chin)</button>
+        <button data-preset="2x1_4" onclick="selectPreset(this)">2x1 (4 px above chin)</button>
+        <button data-preset="2x1_far" onclick="selectPreset(this)">2x1 Farset (Wide spacing)</button>
+        <button data-preset="2x3_1" onclick="selectPreset(this)">2x3 (Tall eyes, 1 px above)</button>
+        <button data-preset="3x1_2" onclick="selectPreset(this)">3x1 Enderman (2 px above)</button>
+        <button data-preset="3x1_3" onclick="selectPreset(this)">3x1 Enderman (3 px above)</button>
+        <button data-preset="1x1_1" onclick="selectPreset(this)">1x1 Simple (1 px above)</button>
+        <button data-preset="1x1_2" onclick="selectPreset(this)">1x1 Simple (2 px above)</button>
+        <button data-preset="1x1_3" onclick="selectPreset(this)">1x1 Simple (3 px above)</button>
       </div>
-
-      <label class="section-title">3. Colors (Auto-detected or Click Face)</label>
-      <div class="color-row">
-        <span>Eyelid / Skin Color</span>
-        <input type="color" id="lidColor" value="#f2c29b" />
-      </div>
-      <div class="color-row">
-        <span>Left Pupil Color</span>
-        <input type="color" id="leftPupilColor" value="#2b579a" />
-      </div>
-      <div class="color-row">
-        <span>Right Pupil Color</span>
-        <input type="color" id="rightPupilColor" value="#2b579a" />
-      </div>
-      <div class="color-row">
-        <span>Eye White (Sclera)</span>
-        <input type="color" id="scleraColor" value="#ffffff" />
-      </div>
-      <div class="color-row">
-        <span>Eyelash Color</span>
-        <input type="color" id="lashColor" value="#2a1d17" />
-      </div>
-      <div class="color-row">
-        <span>Blush Color</span>
-        <input type="color" id="blushColor" value="#ff7b93" />
-      </div>
-
-      <label class="section-title">4. Extra Features</label>
-      <label class="toggle-row">
-        <input type="checkbox" id="enableEyelashes" />
-        <span>Add Outer Eyelashes</span>
-      </label>
-      <label class="toggle-row">
-        <input type="checkbox" id="enableBlush" />
-        <span>Add Blushing (Under Eyes)</span>
-      </label>
-      <label class="toggle-row">
-        <input type="checkbox" id="blushOuterLayer" checked />
-        <span>Put Blush on Outer Hat Layer</span>
-      </label>
-      <label class="toggle-row">
-        <input type="checkbox" id="clearOldOverlay" checked />
-        <span>Clear Hat Layer Over Eyes (Prevents Blocking)</span>
-      </label>
-
-      <button class="btn-primary" id="downloadBtn" disabled>Download Ready Skin (.png)</button>
-      <button class="btn-secondary" id="resetBtn" disabled>Reset to Original Skin</button>
     </div>
 
-    <div class="card">
-      <div class="preview-grid">
-        <div class="canvas-box">
-          <h3>Face Preview (Click to Pick Color)</h3>
-          <canvas id="facePreview" width="192" height="192"></canvas>
-          <div class="picker-bar">
-            <button class="pick-mode active" data-target="lidColor">Set as Eyelid/Skin</button>
-            <button class="pick-mode" data-target="leftPupilColor">Set as L-Pupil</button>
-            <button class="pick-mode" data-target="rightPupilColor">Set as R-Pupil</button>
-          </div>
-          <p class="hint">Tip: Click any pixel on the face above to copy its exact color into the active color slot.</p>
+    <div class="grid-2">
+      <div class="box">
+        <strong style="font-size: 13px; display:block; margin-bottom:8px;">Colors (Pupil, Sclera & Eyelid)</strong>
+        <label><input type="checkbox" id="autoColors" checked onchange="render()"> Auto-detect colors from skin</label>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;">
+          <label><input type="color" id="pupilColor" value="#6b5c3e" onchange="manualColor()"> Pupil</label>
+          <label><input type="color" id="scleraColor" value="#ffffff" onchange="render()"> Sclera</label>
+          <label><input type="color" id="lidColor" value="#dfc4a2" onchange="manualColor()"> Eyelid/Skin</label>
         </div>
+        <label style="margin-top: 8px;"><input type="checkbox" id="coverEyes" onchange="render()"> Cover original eyes on face with skin color</label>
+      </div>
 
-        <div class="canvas-box">
-          <h3>Full 64x64 Skin Texture (Live UV Map)</h3>
-          <canvas id="fullPreview" width="384" height="384"></canvas>
-          <p class="hint">
-            <b>Top-Left (0,0 – 7,7):</b> Eyelid &amp; Pupil UV data.<br/>
-            <b>Face (8,8 – 15,15):</b> Base skin &amp; eye-white anchors.<br/>
-            <b>Hat Layer (40,8 – 47,15):</b> Optional blushing &amp; eyelid overlay.
-          </p>
+      <div class="box">
+        <strong style="font-size: 13px; display:block; margin-bottom:8px;">Blushing & Eyelashes</strong>
+        <label><input type="checkbox" id="blush" checked onchange="render()"> Add Blushing</label>
+        <div style="display:flex; gap:12px; align-items:center; margin-top:6px;">
+          <input type="color" id="blushColor" value="#ff7a9e" onchange="render()">
+          <select id="blushStyle" onchange="render()">
+            <option value="hat_1px">Outer Hat Layer: 1 px on cheeks (Recommended)</option>
+            <option value="hat_2px">Outer Hat Layer: 2 px under eyes</option>
+            <option value="base_1px">Base Layer: 1 px on outer cheeks</option>
+          </select>
         </div>
+        <label style="margin-top: 10px;"><input type="checkbox" id="eyelashes" onchange="render()"> Add extra eyelashes (UV 56..59)</label>
       </div>
     </div>
   </div>
 
+  <div class="card preview-wrap">
+    <div>
+      <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 6px;">UV Template Area (Zoomed)</div>
+      <canvas id="uvPreview" width="8" height="8" style="width: 176px; height: 176px;"></canvas>
+    </div>
+    <div>
+      <div style="font-size: 13px; color: #a1a1aa; margin-bottom: 6px;">Face Preview (Click to pick color)</div>
+      <canvas id="facePreview" width="8" height="8" style="width: 176px; height: 176px;"></canvas>
+    </div>
+    <div style="flex: 1; min-width: 220px;">
+      <div class="box">
+        <strong style="font-size: 13px;">Eyedropper target when clicking face:</strong>
+        <select id="pickerTarget">
+          <option value="pupilColor">Set as Pupil Color</option>
+          <option value="lidColor">Set as Eyelid/Skin Color</option>
+          <option value="blushColor">Set as Blushing Color</option>
+        </select>
+      </div>
+      <button class="download-btn" onclick="downloadSkin()">⬇️ Download Ready Skin (.png)</button>
+      <button class="reset-btn" onclick="resetOriginal()">↩️ Reset to Original Skin</button>
+    </div>
+  </div>
+  <canvas id="fullPreview" width="64" height="64" style="display:none;"></canvas>
+
+  <footer>Compatible with Just Expressions, Player Extension X Just Expressions, Fresh Moves, ETF & EMF.</footer>
   <script>
-    const uploadInput = document.getElementById('skinUpload');
-    const faceCanvas = document.getElementById('facePreview');
-    const faceCtx = faceCanvas.getContext('2d');
     const fullCanvas = document.getElementById('fullPreview');
     const fullCtx = fullCanvas.getContext('2d');
-    const downloadBtn = document.getElementById('downloadBtn');
-    const resetBtn = document.getElementById('resetBtn');
+    const faceCanvas = document.getElementById('facePreview');
+    const faceCtx = faceCanvas.getContext('2d');
+    const uvCanvas = document.getElementById('uvPreview');
+    const uvCtx = uvCanvas.getContext('2d');
 
-    const rawCanvas = document.createElement('canvas');
-    rawCanvas.width = 64;
-    rawCanvas.height = 64;
-    const rawCtx = rawCanvas.getContext('2d');
+    let baseImage = null;
+    let currentPreset = '2x2_1';
 
-    let originalImage = null;
-    let activePickTarget = 'lidColor';
-    let currentPreset = { w: 2, h: 2, y: 13 };
+    const PRESETS = {
+      '2x2_1':   { x: 24, y: 6, lidY: 5, w: 2, h: 2, hFromBottom: 1, sclera: true },
+      '2x2_2':   { x: 24, y: 3, lidY: 2, w: 2, h: 2, hFromBottom: 2, sclera: true },
+      '2x2_3':   { x: 28, y: 6, lidY: 5, w: 2, h: 2, hFromBottom: 3, sclera: true },
+      '2x2_4':   { x: 28, y: 3, lidY: 2, w: 2, h: 2, hFromBottom: 4, sclera: true },
+      '2x1_1':   { x: 4,  y: 7, lidY: 6, w: 2, h: 1, hFromBottom: 1, sclera: true },
+      '2x1_2':   { x: 4,  y: 5, lidY: 4, w: 2, h: 1, hFromBottom: 2, sclera: true },
+      '2x1_3':   { x: 4,  y: 3, lidY: 2, w: 2, h: 1, hFromBottom: 3, sclera: true },
+      '2x1_4':   { x: 4,  y: 1, lidY: 0, w: 2, h: 1, hFromBottom: 4, sclera: true },
+      '2x1_far': { x: 36, y: 7, lidY: 6, w: 2, h: 1, hFromBottom: 2, sclera: true },
+      '2x3_1':   { x: 32, y: 5, lidY: 4, w: 2, h: 3, hFromBottom: 1, sclera: true },
+      '3x1_2':   { x: 32, y: 3, lidY: 2, w: 3, h: 1, hFromBottom: 2, sclera: true },
+      '3x1_3':   { x: 32, y: 1, lidY: 0, w: 3, h: 1, hFromBottom: 3, sclera: true },
+      '1x1_1':   { x: 2,  y: 7, lidY: -1, w: 1, h: 1, hFromBottom: 1, sclera: false },
+      '1x1_2':   { x: 2,  y: 5, lidY: -1, w: 1, h: 1, hFromBottom: 2, sclera: false },
+      '1x1_3':   { x: 2,  y: 3, lidY: -1, w: 1, h: 1, hFromBottom: 3, sclera: false }
+    };
 
-    function bindInput(id) {
-      const el = document.getElementById(id);
-      el.addEventListener('input', renderSkin);
-      el.addEventListener('change', renderSkin);
-    }
-    bindInput('lidColor');
-    bindInput('leftPupilColor');
-    bindInput('rightPupilColor');
-    bindInput('scleraColor');
-    bindInput('lashColor');
-    bindInput('blushColor');
-    bindInput('enableEyelashes');
-    bindInput('enableBlush');
-    bindInput('blushOuterLayer');
-    bindInput('clearOldOverlay');
-
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentPreset = {
-          w: parseInt(btn.dataset.w, 10),
-          h: parseInt(btn.dataset.h, 10),
-          y: parseInt(btn.dataset.y, 10)
-        };
-        if (originalImage) {
-          detectColors();
-          renderSkin();
-        }
-      });
-    });
-
-    document.querySelectorAll('.pick-mode').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.pick-mode').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activePickTarget = btn.dataset.target;
-      });
-    });
-
-    faceCanvas.addEventListener('click', (e) => {
-      if (!originalImage) return;
-      const rect = faceCanvas.getBoundingClientRect();
-      const px = Math.floor(((e.clientX - rect.left) / rect.width) * 8);
-      const py = Math.floor(((e.clientY - rect.top) / rect.height) * 8);
-      const hex = getPixelHex(rawCtx, 8 + px, 8 + py);
-      if (hex) {
-        document.getElementById(activePickTarget).value = hex;
-        renderSkin();
-      }
-    });
-
-    uploadInput.addEventListener('change', (e) => {
+    document.getElementById('upload').addEventListener('change', function(e) {
       const file = e.target.files.item(0);
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = function(evt) {
         const img = new Image();
-        img.onload = () => {
-          if (img.width !== 64 || (img.height !== 64 && img.height !== 32)) {
-            alert('Please upload a standard 64x64 (or 64x32) Minecraft skin PNG.');
-            return;
-          }
-          originalImage = img;
-          downloadBtn.disabled = false;
-          resetBtn.disabled = false;
-          detectColors();
-          renderSkin();
+        img.onload = function() {
+          baseImage = img;
+          document.getElementById('statusText').textContent = '✅ Loaded: ' + file.name;
+          if (document.getElementById('autoColors').checked) detectColors();
+          render();
         };
-        img.src = ev.target.result;
+        img.src = evt.target.result;
       };
       reader.readAsDataURL(file);
     });
 
-    resetBtn.addEventListener('click', () => {
-      if (!originalImage) return;
-      detectColors();
-      renderSkin();
+    faceCanvas.addEventListener('click', function(e) {
+      if (!baseImage) return;
+      const rect = faceCanvas.getBoundingClientRect();
+      const x = Math.floor(((e.clientX - rect.left) / rect.width) * 8);
+      const y = Math.floor(((e.clientY - rect.top) / rect.height) * 8);
+      const hex = getPixelHex(faceCtx, x, y);
+      const target = document.getElementById('pickerTarget').value;
+      document.getElementById(target).value = hex;
+      if (target !== 'blushColor') document.getElementById('autoColors').checked = false;
+      render();
     });
 
-    downloadBtn.addEventListener('click', () => {
-      if (!originalImage) return;
-      const link = document.createElement('a');
-      link.download = 'just-expressions-skin.png';
-      link.href = rawCanvas.toDataURL('image/png');
-      link.click();
-    });
-
-    function getPixelRGB(ctx, x, y) {
-      const data = ctx.getImageData(x, y, 1, 1).data;
-      if (data.at(3) === 0) return null;
-      return { r: data.at(0), g: data.at(1), b: data.at(2) };
+    function selectPreset(btn) {
+      document.querySelectorAll('#presetGroup button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPreset = btn.getAttribute('data-preset');
+      if (baseImage && document.getElementById('autoColors').checked) detectColors();
+      render();
     }
 
-    function toHexPart(v) {
-      return v.toString(16).padStart(2, '0');
+    function manualColor() {
+      document.getElementById('autoColors').checked = false;
+      render();
     }
 
-    function rgbToHex(r, g, b) {
-      return '#' + toHexPart(r) + toHexPart(g) + toHexPart(b);
+    function toHex(val) {
+      return val.toString(16).padStart(2, '0');
     }
 
     function getPixelHex(ctx, x, y) {
-      const rgb = getPixelRGB(ctx, x, y);
-      if (!rgb) return null;
-      return rgbToHex(rgb.r, rgb.g, rgb.b);
+      const d = ctx.getImageData(x, y, 1, 1).data;
+      return '#' + toHex(d.at(0)) + toHex(d.at(1)) + toHex(d.at(2));
     }
 
-    function isWhiteOrNearWhite(rgb) {
-      if (!rgb) return true;
-      return rgb.r > 235 && rgb.g > 235 && rgb.b > 235;
-    }
-
-    function detectCleanSkinHex(ctx) {
-      let best = null;
-      let lowestRedness = Infinity;
-
-      for (let y = 10; y <= 15; y++) {
-        for (let x = 8; x <= 15; x++) {
-          const rgb = getPixelRGB(ctx, x, y);
-          if (!rgb || isWhiteOrNearWhite(rgb)) continue;
-          const brightness = (rgb.r + rgb.g + rgb.b) / 3;
-          if (brightness < 65) continue;
-          const redness = rgb.r - ((rgb.g + rgb.b) / 2);
-          if (redness < lowestRedness) {
-            lowestRedness = redness;
-            best = rgb;
-          }
-        }
-      }
-      return best ? rgbToHex(best.r, best.g, best.b) : '#f2c29b';
-    }
-
-    function pickFirstColored(c1, c2, c3, c4) {
-      if (c1 && !isWhiteOrNearWhite(c1)) return c1;
-      if (c2 && !isWhiteOrNearWhite(c2)) return c2;
-      if (c3 && !isWhiteOrNearWhite(c3)) return c3;
-      if (c4 && !isWhiteOrNearWhite(c4)) return c4;
-      return null;
+    function setPixel(ctx, x, y, hex) {
+      ctx.fillStyle = hex;
+      ctx.fillRect(x, y, 1, 1);
     }
 
     function detectColors() {
-      if (!originalImage) return;
-      rawCtx.clearRect(0, 0, 64, 64);
-      rawCtx.drawImage(originalImage, 0, 0);
+      if (!baseImage) return;
+      fullCtx.clearRect(0, 0, 64, 64);
+      fullCtx.drawImage(baseImage, 0, 0);
 
-      const bottomEyeY = currentPreset.y;
-      document.getElementById('lidColor').value = detectCleanSkinHex(rawCtx);
-
-      // Detect pupil color from original eyes (viewer's left: x=9..10, viewer's right: x=13..14)
-      const rPupil = pickFirstColored(
-        getPixelRGB(rawCtx, 10, bottomEyeY),
-        getPixelRGB(rawCtx, 9, bottomEyeY),
-        getPixelRGB(rawCtx, 10, bottomEyeY - 1),
-        getPixelRGB(rawCtx, 9, bottomEyeY - 1)
-      );
-      const lPupil = pickFirstColored(
-        getPixelRGB(rawCtx, 13, bottomEyeY),
-        getPixelRGB(rawCtx, 14, bottomEyeY),
-        getPixelRGB(rawCtx, 13, bottomEyeY - 1),
-        getPixelRGB(rawCtx, 14, bottomEyeY - 1)
-      );
-
-      if (rPupil) document.getElementById('rightPupilColor').value = rgbToHex(rPupil.r, rPupil.g, rPupil.b);
-      if (lPupil) document.getElementById('leftPupilColor').value = rgbToHex(lPupil.r, lPupil.g, lPupil.b);
+      const cfg = PRESETS[currentPreset];
+      const bottomEyeY = 15 - cfg.hFromBottom;
+      document.getElementById('lidColor').value = getPixelHex(fullCtx, 11, bottomEyeY);
+      document.getElementById('pupilColor').value = getPixelHex(fullCtx, 10, bottomEyeY);
     }
 
-    function setPx(ctx, x, y, hex, alpha = 1) {
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = hex;
-      ctx.fillRect(x, y, 1, 1);
-      ctx.restore();
+    function resetOriginal() {
+      if (!baseImage) return;
+      fullCtx.clearRect(0, 0, 64, 64);
+      fullCtx.drawImage(baseImage, 0, 0);
+      updatePreviews(PRESETS[currentPreset]);
     }
 
-    function renderSkin() {
-      if (!originalImage) return;
+    function render() {
+      if (!baseImage) return;
+      fullCtx.clearRect(0, 0, 64, 64);
+      fullCtx.drawImage(baseImage, 0, 0);
 
-      rawCtx.clearRect(0, 0, 64, 64);
-      rawCtx.drawImage(originalImage, 0, 0);
+      const cfg = PRESETS[currentPreset];
+      const pupilHex = document.getElementById('pupilColor').value;
+      const scleraHex = document.getElementById('scleraColor').value;
+      const lidHex = document.getElementById('lidColor').value;
 
-      const lidColor = document.getElementById('lidColor').value;
-      const leftPupil = document.getElementById('leftPupilColor').value;
-      const rightPupil = document.getElementById('rightPupilColor').value;
-      const scleraColor = document.getElementById('scleraColor').value;
-      const lashColor = document.getElementById('lashColor').value;
-      const blushColor = document.getElementById('blushColor').value;
-
-      const addLashes = document.getElementById('enableEyelashes').checked;
-      const addBlush = document.getElementById('enableBlush').checked;
-      const blushOuter = document.getElementById('blushOuterLayer').checked;
-      const clearHatOverEyes = document.getElementById('clearOldOverlay').checked;
-
-      const w = currentPreset.w;
-      const h = currentPreset.h;
-      const bottomY = currentPreset.y;
-      const topY = bottomY - h + 1;
-
-      // Eyes on face (8..15): Right eye (viewer's left) = x 9..10, Left eye (viewer's right) = x 13..14
-      let rightEyeStartX = 9;
-      let leftEyeStartX = 13;
-      if (w === 3) {
-        rightEyeStartX = 8;
-        leftEyeStartX = 13;
-      } else if (w === 1) {
-        rightEyeStartX = 9;
-        leftEyeStartX = 14;
+      if (cfg.lidY >= 0) {
+        for (let i = 0; i < cfg.w * 2; i++) {
+          setPixel(fullCtx, cfg.x + i, cfg.lidY, lidHex);
+        }
       }
 
-      // 1. Clear hat layer over eyes if enabled
-      if (clearHatOverEyes) {
-        for (let dy = 0; dy < h; dy++) {
-          for (let dx = 0; dx < w; dx++) {
-            rawCtx.clearRect(32 + rightEyeStartX + dx, topY + dy, 1, 1);
-            rawCtx.clearRect(32 + leftEyeStartX + dx, topY + dy, 1, 1);
+      for (let row = 0; row < cfg.h; row++) {
+        for (let col = 0; col < cfg.w; col++) {
+          const isLeftOuter = (cfg.sclera && col === 0);
+          setPixel(fullCtx, cfg.x + col, cfg.y + row, isLeftOuter ? scleraHex : pupilHex);
+          const isRightOuter = (cfg.sclera && col === cfg.w - 1);
+          setPixel(fullCtx, cfg.x + cfg.w + col, cfg.y + row, isRightOuter ? scleraHex : pupilHex);
+        }
+      }
+
+      if (document.getElementById('eyelashes').checked) {
+        setPixel(fullCtx, 56, 1, pupilHex); setPixel(fullCtx, 56, 2, pupilHex);
+        setPixel(fullCtx, 59, 1, pupilHex); setPixel(fullCtx, 59, 2, pupilHex);
+        setPixel(fullCtx, 56, 0, pupilHex); setPixel(fullCtx, 57, 0, pupilHex);
+        setPixel(fullCtx, 58, 0, pupilHex); setPixel(fullCtx, 59, 0, pupilHex);
+      }
+
+      if (document.getElementById('coverEyes').checked) {
+        const faceBottomY = 15 - cfg.hFromBottom;
+        for (let row = 0; row < cfg.h; row++) {
+          for (let col = 0; col < cfg.w; col++) {
+            setPixel(fullCtx, 11 - cfg.w + col, faceBottomY - row, lidHex);
+            setPixel(fullCtx, 12 + col, faceBottomY - row, lidHex);
           }
         }
       }
 
-      // 2. Paint base sclera (eye white) on face + 2x1 bottom pupils so preview & base skin match 2x2 eyes
-      for (let dy = 0; dy < h; dy++) {
-        for (let dx = 0; dx < w; dx++) {
-          setPx(rawCtx, rightEyeStartX + dx, topY + dy, scleraColor);
-          setPx(rawCtx, leftEyeStartX + dx, topY + dy, scleraColor);
+      if (document.getElementById('blush').checked) {
+        const blushHex = document.getElementById('blushColor').value;
+        const style = document.getElementById('blushStyle').value;
+        const cheekY = 15 - cfg.hFromBottom;
+
+        if (style === 'hat_1px') {
+          setPixel(fullCtx, 40, cheekY, blushHex);
+          setPixel(fullCtx, 47, cheekY, blushHex);
+        } else if (style === 'hat_2px') {
+          const underY = Math.min(15, cheekY + 1);
+          setPixel(fullCtx, 41, underY, blushHex);
+          setPixel(fullCtx, 42, underY, blushHex);
+          setPixel(fullCtx, 45, underY, blushHex);
+          setPixel(fullCtx, 46, underY, blushHex);
+        } else if (style === 'base_1px') {
+          setPixel(fullCtx, 8, cheekY, blushHex);
+          setPixel(fullCtx, 15, cheekY, blushHex);
         }
       }
 
-      // Paint 2x1 pupil at bottom of each 2x2 eye on the face (and 1px for 1x1)
-      if (w === 1) {
-        setPx(rawCtx, rightEyeStartX, bottomY, rightPupil);
-        setPx(rawCtx, leftEyeStartX, bottomY, leftPupil);
-      } else {
-        // 2x1 bottom pupil for 2x2 / 2x1 / 2x3 eyes (with 2px white above on 2x2)
-        setPx(rawCtx, rightEyeStartX, bottomY, rightPupil);
-        setPx(rawCtx, rightEyeStartX + 1, bottomY, rightPupil);
-        setPx(rawCtx, leftEyeStartX, bottomY, leftPupil);
-        setPx(rawCtx, leftEyeStartX + 1, bottomY, leftPupil);
-      }
+      updatePreviews(cfg);
+    }
 
-      // 3. Top-left UV area (0,0 - 7,7) for Just Expressions / Fresh Moves:
-      // Fill eyelid base
-      for (let y = 0; y < 8; y++) {
-        for (let x = 0; x < 8; x++) {
-          setPx(rawCtx, x, y, lidColor);
-        }
-      }
+    function updatePreviews(cfg) {
+      faceCtx.clearRect(0, 0, 8, 8);
+      faceCtx.drawImage(fullCanvas, 8, 8, 8, 8, 0, 0, 8, 8);
+      faceCtx.drawImage(fullCanvas, 40, 8, 8, 8, 0, 0, 8, 8);
 
-      // 2x1 pupil UV blocks (2 pixels wide x 1 pixel tall) with white sclera above so 2x2 eyes render 2x1 pupils + 2px white above!
-      // Right pupil UV (viewer's left): x = 0..1
-      setPx(rawCtx, 0, 1, scleraColor);
-      setPx(rawCtx, 1, 1, scleraColor);
-      setPx(rawCtx, 0, 2, rightPupil);
-      setPx(rawCtx, 1, 2, rightPupil);
-      setPx(rawCtx, 0, 3, rightPupil);
-      setPx(rawCtx, 1, 3, rightPupil);
+      const viewX = Math.floor(cfg.x / 8) * 8;
+      uvCtx.clearRect(0, 0, 8, 8);
+      uvCtx.drawImage(fullCanvas, viewX, 0, 8, 8, 0, 0, 8, 8);
+    }
 
-      // Left pupil UV (viewer's right): x = 2..3
-      setPx(rawCtx, 2, 1, scleraColor);
-      setPx(rawCtx, 3, 1, scleraColor);
-      setPx(rawCtx, 2, 2, leftPupil);
-      setPx(rawCtx, 3, 2, leftPupil);
-      setPx(rawCtx, 2, 3, leftPupil);
-      setPx(rawCtx, 3, 3, leftPupil);
-
-      // Eyelid / eye-cover anchor pixels (shifted 1px right alignment)
-      setPx(rawCtx, 4, 0, lidColor);
-      setPx(rawCtx, 5, 0, lidColor);
-      setPx(rawCtx, 6, 0, lidColor);
-      setPx(rawCtx, 7, 0, lidColor);
-
-      // 4. Optional Eyelashes
-      if (addLashes) {
-        const lashY = Math.max(8, topY - 1);
-        setPx(rawCtx, Math.max(8, rightEyeStartX - 1), lashY, lashColor);
-        setPx(rawCtx, rightEyeStartX, lashY, lashColor);
-        setPx(rawCtx, Math.min(15, leftEyeStartX + w), lashY, lashColor);
-        setPx(rawCtx, leftEyeStartX + w - 1, lashY, lashColor);
-      }
-
-      // 5. Optional Blushing under eyes
-      if (addBlush) {
-        const blushY = Math.min(15, bottomY + 1);
-        const targetOffsetX = blushOuter ? 32 : 0;
-        setPx(rawCtx, targetOffsetX + rightEyeStartX, blushY, blushColor, 0.65);
-        if (w > 1) setPx(rawCtx, targetOffsetX + rightEyeStartX + 1, blushY, blushColor, 0.45);
-        setPx(rawCtx, targetOffsetX + leftEyeStartX + w - 1, blushY, blushColor, 0.65);
-        if (w > 1) setPx(rawCtx, targetOffsetX + leftEyeStartX, blushY, blushColor, 0.45);
-      }
-
-      fullCtx.imageSmoothingEnabled = false;
-      fullCtx.clearRect(0, 0, fullCanvas.width, fullCanvas.height);
-      fullCtx.drawImage(rawCanvas, 0, 0, fullCanvas.width, fullCanvas.height);
-
-      faceCtx.imageSmoothingEnabled = false;
-      faceCtx.clearRect(0, 0, faceCanvas.width, faceCanvas.height);
-      faceCtx.drawImage(rawCanvas, 8, 8, 8, 8, 0, 0, faceCanvas.width, faceCanvas.height);
-      faceCtx.drawImage(rawCanvas, 40, 8, 8, 8, 0, 0, faceCanvas.width, faceCanvas.height);
+    function downloadSkin() {
+      if (!baseImage) return alert('Please upload a skin first!');
+      const link = document.createElement('a');
+      link.download = 'just_expressions_' + currentPreset + '.png';
+      link.href = fullCanvas.toDataURL('image/png');
+      link.click();
     }
   </script>
 </body>
