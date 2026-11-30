@@ -51,7 +51,7 @@
       margin: 16px 0 8px;
       font-weight: 700;
     }
-    input[type="file"] {
+    input.file-input {
       width: 100%;
       padding: 10px;
       background: #13161f;
@@ -93,7 +93,7 @@
       margin-bottom: 8px;
       font-size: 0.88rem;
     }
-    .color-row input[type="color"] {
+    .color-row input {
       border: none;
       width: 32px;
       height: 26px;
@@ -202,7 +202,7 @@
       <p class="sub">Convert any 64x64 Minecraft skin for <b>Just Expressions</b>, <b>Player Extension</b>, and <b>Fresh Moves</b>.</p>
 
       <label class="section-title">1. Upload 64x64 Skin (.png)</label>
-      <input type="file" id="skinUpload" accept="image/png" />
+      <input type="file" class="file-input" id="skinUpload" accept="image/png" />
 
       <label class="section-title">2. Eye Style &amp; Height</label>
       <div class="presets" id="presetContainer">
@@ -308,15 +308,21 @@
     let activePickTarget = 'lidColor';
     let currentPreset = { w: 2, h: 2, y: 13 };
 
-    const inputs = [
-      'lidColor', 'leftPupilColor', 'rightPupilColor',
-      'scleraColor', 'lashColor', 'blushColor',
-      'enableEyelashes', 'enableBlush', 'blushOuterLayer', 'clearOldOverlay'
-    ];
-    inputs.forEach(id => {
-      document.getElementById(id).addEventListener('input', renderSkin);
-      document.getElementById(id).addEventListener('change', renderSkin);
-    });
+    function bindInput(id) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', renderSkin);
+      el.addEventListener('change', renderSkin);
+    }
+    bindInput('lidColor');
+    bindInput('leftPupilColor');
+    bindInput('rightPupilColor');
+    bindInput('scleraColor');
+    bindInput('lashColor');
+    bindInput('blushColor');
+    bindInput('enableEyelashes');
+    bindInput('enableBlush');
+    bindInput('blushOuterLayer');
+    bindInput('clearOldOverlay');
 
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -355,7 +361,7 @@
     });
 
     uploadInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files.item(0);
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -392,12 +398,16 @@
 
     function getPixelRGB(ctx, x, y) {
       const data = ctx.getImageData(x, y, 1, 1).data;
-      if (data[3] === 0) return null;
-      return { r: data[0], g: data[1], b: data[2] };
+      if (data.at(3) === 0) return null;
+      return { r: data.at(0), g: data.at(1), b: data.at(2) };
+    }
+
+    function toHexPart(v) {
+      return v.toString(16).padStart(2, '0');
     }
 
     function rgbToHex(r, g, b) {
-      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      return '#' + toHexPart(r) + toHexPart(g) + toHexPart(b);
     }
 
     function getPixelHex(ctx, x, y) {
@@ -411,7 +421,6 @@
       return rgb.r > 235 && rgb.g > 235 && rgb.b > 235;
     }
 
-    // Detects clean neutral skin tone while skipping red nose / blush pixels
     function detectCleanSkinHex(ctx) {
       let best = null;
       let lowestRedness = Infinity;
@@ -432,6 +441,14 @@
       return best ? rgbToHex(best.r, best.g, best.b) : '#f2c29b';
     }
 
+    function pickFirstColored(c1, c2, c3, c4) {
+      if (c1 && !isWhiteOrNearWhite(c1)) return c1;
+      if (c2 && !isWhiteOrNearWhite(c2)) return c2;
+      if (c3 && !isWhiteOrNearWhite(c3)) return c3;
+      if (c4 && !isWhiteOrNearWhite(c4)) return c4;
+      return null;
+    }
+
     function detectColors() {
       if (!originalImage) return;
       rawCtx.clearRect(0, 0, 64, 64);
@@ -440,22 +457,19 @@
       const bottomEyeY = currentPreset.y;
       document.getElementById('lidColor').value = detectCleanSkinHex(rawCtx);
 
-      // Eye positions shifted 1px to the right: Right eye x=9..10, Left eye x=13..14
-      const rightEyeCandidates = [
+      // Detect pupil color from original eyes (viewer's left: x=9..10, viewer's right: x=13..14)
+      const rPupil = pickFirstColored(
         getPixelRGB(rawCtx, 10, bottomEyeY),
         getPixelRGB(rawCtx, 9, bottomEyeY),
         getPixelRGB(rawCtx, 10, bottomEyeY - 1),
         getPixelRGB(rawCtx, 9, bottomEyeY - 1)
-      ];
-      const leftEyeCandidates = [
+      );
+      const lPupil = pickFirstColored(
         getPixelRGB(rawCtx, 13, bottomEyeY),
         getPixelRGB(rawCtx, 14, bottomEyeY),
         getPixelRGB(rawCtx, 13, bottomEyeY - 1),
         getPixelRGB(rawCtx, 14, bottomEyeY - 1)
-      ];
-
-      const rPupil = rightEyeCandidates.find(c => c && !isWhiteOrNearWhite(c));
-      const lPupil = leftEyeCandidates.find(c => c && !isWhiteOrNearWhite(c));
+      );
 
       if (rPupil) document.getElementById('rightPupilColor').value = rgbToHex(rPupil.r, rPupil.g, rPupil.b);
       if (lPupil) document.getElementById('leftPupilColor').value = rgbToHex(lPupil.r, lPupil.g, lPupil.b);
@@ -492,7 +506,7 @@
       const bottomY = currentPreset.y;
       const topY = bottomY - h + 1;
 
-      // Shifted 1px right when looking straight at face
+      // Eyes on face (8..15): Right eye (viewer's left) = x 9..10, Left eye (viewer's right) = x 13..14
       let rightEyeStartX = 9;
       let leftEyeStartX = 13;
       if (w === 3) {
@@ -503,6 +517,7 @@
         leftEyeStartX = 14;
       }
 
+      // 1. Clear hat layer over eyes if enabled
       if (clearHatOverEyes) {
         for (let dy = 0; dy < h; dy++) {
           for (let dx = 0; dx < w; dx++) {
@@ -512,6 +527,7 @@
         }
       }
 
+      // 2. Paint base sclera (eye white) on face + 2x1 bottom pupils so preview & base skin match 2x2 eyes
       for (let dy = 0; dy < h; dy++) {
         for (let dx = 0; dx < w; dx++) {
           setPx(rawCtx, rightEyeStartX + dx, topY + dy, scleraColor);
@@ -519,18 +535,50 @@
         }
       }
 
+      // Paint 2x1 pupil at bottom of each 2x2 eye on the face (and 1px for 1x1)
+      if (w === 1) {
+        setPx(rawCtx, rightEyeStartX, bottomY, rightPupil);
+        setPx(rawCtx, leftEyeStartX, bottomY, leftPupil);
+      } else {
+        // 2x1 bottom pupil for 2x2 / 2x1 / 2x3 eyes (with 2px white above on 2x2)
+        setPx(rawCtx, rightEyeStartX, bottomY, rightPupil);
+        setPx(rawCtx, rightEyeStartX + 1, bottomY, rightPupil);
+        setPx(rawCtx, leftEyeStartX, bottomY, leftPupil);
+        setPx(rawCtx, leftEyeStartX + 1, bottomY, leftPupil);
+      }
+
+      // 3. Top-left UV area (0,0 - 7,7) for Just Expressions / Fresh Moves:
+      // Fill eyelid base
       for (let y = 0; y < 8; y++) {
-        for (let x = 0; x < 4; x++) {
+        for (let x = 0; x < 8; x++) {
           setPx(rawCtx, x, y, lidColor);
         }
       }
-      setPx(rawCtx, 1, 2, rightPupil);
-      setPx(rawCtx, 1, 3, rightPupil);
-      setPx(rawCtx, 2, 2, leftPupil);
-      setPx(rawCtx, 2, 3, leftPupil);
-      setPx(rawCtx, 0, 0, lidColor);
-      setPx(rawCtx, 3, 0, lidColor);
 
+      // 2x1 pupil UV blocks (2 pixels wide x 1 pixel tall) with white sclera above so 2x2 eyes render 2x1 pupils + 2px white above!
+      // Right pupil UV (viewer's left): x = 0..1
+      setPx(rawCtx, 0, 1, scleraColor);
+      setPx(rawCtx, 1, 1, scleraColor);
+      setPx(rawCtx, 0, 2, rightPupil);
+      setPx(rawCtx, 1, 2, rightPupil);
+      setPx(rawCtx, 0, 3, rightPupil);
+      setPx(rawCtx, 1, 3, rightPupil);
+
+      // Left pupil UV (viewer's right): x = 2..3
+      setPx(rawCtx, 2, 1, scleraColor);
+      setPx(rawCtx, 3, 1, scleraColor);
+      setPx(rawCtx, 2, 2, leftPupil);
+      setPx(rawCtx, 3, 2, leftPupil);
+      setPx(rawCtx, 2, 3, leftPupil);
+      setPx(rawCtx, 3, 3, leftPupil);
+
+      // Eyelid / eye-cover anchor pixels (shifted 1px right alignment)
+      setPx(rawCtx, 4, 0, lidColor);
+      setPx(rawCtx, 5, 0, lidColor);
+      setPx(rawCtx, 6, 0, lidColor);
+      setPx(rawCtx, 7, 0, lidColor);
+
+      // 4. Optional Eyelashes
       if (addLashes) {
         const lashY = Math.max(8, topY - 1);
         setPx(rawCtx, Math.max(8, rightEyeStartX - 1), lashY, lashColor);
@@ -539,6 +587,7 @@
         setPx(rawCtx, leftEyeStartX + w - 1, lashY, lashColor);
       }
 
+      // 5. Optional Blushing under eyes
       if (addBlush) {
         const blushY = Math.min(15, bottomY + 1);
         const targetOffsetX = blushOuter ? 32 : 0;
