@@ -51,7 +51,7 @@
       margin: 16px 0 8px;
       font-weight: 700;
     }
-    input.file-input {
+    input[type="file"] {
       width: 100%;
       padding: 10px;
       background: #13161f;
@@ -93,7 +93,7 @@
       margin-bottom: 8px;
       font-size: 0.88rem;
     }
-    .color-row input {
+    .color-row input[type="color"] {
       border: none;
       width: 32px;
       height: 26px;
@@ -202,7 +202,7 @@
       <p class="sub">Convert any 64x64 Minecraft skin for <b>Just Expressions</b>, <b>Player Extension</b>, and <b>Fresh Moves</b>.</p>
 
       <label class="section-title">1. Upload 64x64 Skin (.png)</label>
-      <input type="file" class="file-input" id="skinUpload" accept="image/png" />
+      <input type="file" id="skinUpload" accept="image/png" />
 
       <label class="section-title">2. Eye Style &amp; Height</label>
       <div class="presets" id="presetContainer">
@@ -263,6 +263,7 @@
       <button class="btn-primary" id="downloadBtn" disabled>Download Ready Skin (.png)</button>
       <button class="btn-secondary" id="resetBtn" disabled>Reset to Original Skin</button>
     </div>
+
     <div class="card">
       <div class="preview-grid">
         <div class="canvas-box">
@@ -307,21 +308,15 @@
     let activePickTarget = 'lidColor';
     let currentPreset = { w: 2, h: 2, y: 13 };
 
-    function bindInput(id) {
-      const el = document.getElementById(id);
-      el.addEventListener('input', renderSkin);
-      el.addEventListener('change', renderSkin);
-    }
-    bindInput('lidColor');
-    bindInput('leftPupilColor');
-    bindInput('rightPupilColor');
-    bindInput('scleraColor');
-    bindInput('lashColor');
-    bindInput('blushColor');
-    bindInput('enableEyelashes');
-    bindInput('enableBlush');
-    bindInput('blushOuterLayer');
-    bindInput('clearOldOverlay');
+    const inputs = [
+      'lidColor', 'leftPupilColor', 'rightPupilColor',
+      'scleraColor', 'lashColor', 'blushColor',
+      'enableEyelashes', 'enableBlush', 'blushOuterLayer', 'clearOldOverlay'
+    ];
+    inputs.forEach(id => {
+      document.getElementById(id).addEventListener('input', renderSkin);
+      document.getElementById(id).addEventListener('change', renderSkin);
+    });
 
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -360,7 +355,7 @@
     });
 
     uploadInput.addEventListener('change', (e) => {
-      const file = e.target.files.item(0);
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -380,6 +375,7 @@
       };
       reader.readAsDataURL(file);
     });
+
     resetBtn.addEventListener('click', () => {
       if (!originalImage) return;
       detectColors();
@@ -396,16 +392,12 @@
 
     function getPixelRGB(ctx, x, y) {
       const data = ctx.getImageData(x, y, 1, 1).data;
-      if (data.at(3) === 0) return null;
-      return { r: data.at(0), g: data.at(1), b: data.at(2) };
-    }
-
-    function toHexPart(v) {
-      return v.toString(16).padStart(2, '0');
+      if (data[3] === 0) return null;
+      return { r: data[0], g: data[1], b: data[2] };
     }
 
     function rgbToHex(r, g, b) {
-      return '#' + toHexPart(r) + toHexPart(g) + toHexPart(b);
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
     }
 
     function getPixelHex(ctx, x, y) {
@@ -419,6 +411,7 @@
       return rgb.r > 235 && rgb.g > 235 && rgb.b > 235;
     }
 
+    // Detects clean neutral skin tone while skipping red nose / blush pixels
     function detectCleanSkinHex(ctx) {
       let best = null;
       let lowestRedness = Infinity;
@@ -439,14 +432,6 @@
       return best ? rgbToHex(best.r, best.g, best.b) : '#f2c29b';
     }
 
-    function pickFirstColored(c1, c2, c3, c4) {
-      if (c1 && !isWhiteOrNearWhite(c1)) return c1;
-      if (c2 && !isWhiteOrNearWhite(c2)) return c2;
-      if (c3 && !isWhiteOrNearWhite(c3)) return c3;
-      if (c4 && !isWhiteOrNearWhite(c4)) return c4;
-      return null;
-    }
-
     function detectColors() {
       if (!originalImage) return;
       rawCtx.clearRect(0, 0, 64, 64);
@@ -455,18 +440,22 @@
       const bottomEyeY = currentPreset.y;
       document.getElementById('lidColor').value = detectCleanSkinHex(rawCtx);
 
-      const rPupil = pickFirstColored(
+      // Eye positions shifted 1px to the right: Right eye x=9..10, Left eye x=13..14
+      const rightEyeCandidates = [
         getPixelRGB(rawCtx, 10, bottomEyeY),
         getPixelRGB(rawCtx, 9, bottomEyeY),
         getPixelRGB(rawCtx, 10, bottomEyeY - 1),
         getPixelRGB(rawCtx, 9, bottomEyeY - 1)
-      );
-      const lPupil = pickFirstColored(
+      ];
+      const leftEyeCandidates = [
         getPixelRGB(rawCtx, 13, bottomEyeY),
         getPixelRGB(rawCtx, 14, bottomEyeY),
         getPixelRGB(rawCtx, 13, bottomEyeY - 1),
         getPixelRGB(rawCtx, 14, bottomEyeY - 1)
-      );
+      ];
+
+      const rPupil = rightEyeCandidates.find(c => c && !isWhiteOrNearWhite(c));
+      const lPupil = leftEyeCandidates.find(c => c && !isWhiteOrNearWhite(c));
 
       if (rPupil) document.getElementById('rightPupilColor').value = rgbToHex(rPupil.r, rPupil.g, rPupil.b);
       if (lPupil) document.getElementById('leftPupilColor').value = rgbToHex(lPupil.r, lPupil.g, lPupil.b);
@@ -503,6 +492,7 @@
       const bottomY = currentPreset.y;
       const topY = bottomY - h + 1;
 
+      // Shifted 1px right when looking straight at face
       let rightEyeStartX = 9;
       let leftEyeStartX = 13;
       if (w === 3) {
